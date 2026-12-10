@@ -1,9 +1,7 @@
 """Serve the stage II cabinet and run simulations against saved scenarios."""
 import argparse
-from base64 import b64encode
 from concurrent.futures import ThreadPoolExecutor
 from contextlib import closing
-from hmac import compare_digest
 import importlib.util
 import json
 from http import HTTPStatus
@@ -181,18 +179,7 @@ class Handler(BaseHTTPRequestHandler):
         if self.command in {"GET", "HEAD"} and self.path == "/healthz":
             self.respond(HTTPStatus.OK, b"ok", "text/plain")
             return False
-        password = self.server.demo_password
-        if not password:
-            return True
-        token = b64encode(("demo:" + password).encode())
-        supplied = self.headers.get("Authorization", "").encode("utf-8")
-        if compare_digest(supplied, b"Basic " + token):
-            return True
-        self.send_response(HTTPStatus.UNAUTHORIZED)
-        self.send_header("WWW-Authenticate", 'Basic realm="GPZ Demo"')
-        self.send_header("Content-Length", "0")
-        self.end_headers()
-        return False
+        return True
 
     def respond(self, status, payload, content_type):
         self.send_response(status)
@@ -290,9 +277,6 @@ def main():
     parser.add_argument("--db", type=Path, default=ROOT / ".local" / "cabinet.sqlite")
     args = parser.parse_args()
     public_origin = os.environ.get("RENDER_EXTERNAL_URL", "").rstrip("/")
-    demo_password = os.environ.get("GPZ_DEMO_PASSWORD", "")
-    if public_origin and not demo_password:
-        parser.error("Set GPZ_DEMO_PASSWORD on Render.")
     hosts = list(dict.fromkeys(args.host or ["127.0.0.1"]))
     servers = []
     try:
@@ -302,7 +286,6 @@ def main():
         for host, server in zip(hosts, servers):
             server.cabinet = cabinet
             server.public_origin = public_origin
-            server.demo_password = demo_password
             Thread(target=server.serve_forever, daemon=True).start()
             print(f"http://{host}:{server.server_port}/", flush=True)
         Event().wait()

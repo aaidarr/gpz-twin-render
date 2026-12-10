@@ -6,6 +6,3 @@ services:
     buildCommand: python --version
     startCommand: python -B stage2/server.py --host 0.0.0.0 --port "$PORT"
     healthCheckPath: /healthz
-    envVars:
-      - key: GPZ_DEMO_PASSWORD
-        sync: false
