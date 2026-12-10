@@ -201,8 +201,8 @@ const savedScenario = (() => {
         <div><h2>Выпуск ${fmt(result.wagons_per_day, 1)} при плане ${fmt(plan)} ваг./сут</h2>
         <p>${planStatus} Сильнее всего загружен ресурс «${resourceNames[resource]}» (${fmt(utilization * 100, 1)}%).</p></div></div>
       <div class="metrics">${cards}${metric("Самый занятый ресурс", "activity", utilization * 100, 1, "%", resourceNames[resource])}</div>
-      <div class="panel result-compare"><h2>Что изменилось относительно базы</h2>
-        <p class="sub">База показывает прежнюю схему отгрузки с планом 80 вагонов в сутки. Выберите показатель для сравнения.</p>
+      <div class="panel result-compare"><div class="section-head report-heading"><div><h2>Что изменилось относительно базы</h2>
+        <p class="sub">База показывает прежнюю схему отгрузки с планом 80 вагонов в сутки. Выберите показатель для сравнения.</p></div>${reportLink(item.id)}</div>
         <div class="metric-switch" role="group" aria-label="Показатель для сравнения">${indicators.map((indicator, index) =>
           `<button type="button" data-result-metric="${indicator.key}" aria-pressed="${index === 0}">${indicator.label}</button>`).join("")}</div>
         <div id="result-bars" aria-live="polite">${metricBars(item, indicators[0].key)}</div>

@@ -28,6 +28,7 @@ const graphics = {
   play: '<path d="M8 5.5v13l11-6.5z"/>',
   check: '<path d="m5 12 4 4L19 6"/>',
   trash: '<path d="M4 7h16m-14 0 1 13h10l1-13M9 7V4h6v3m-5 4v5m4-5v5"/>',
+  download: '<path d="M12 3v12m-5-5 5 5 5-5M5 16v4h14v-4"/>',
   info: '<circle cx="12" cy="12" r="9"/><path d="M12 11v5m0-8h.01"/>',
   arrow: '<path d="M4 12h15m-6-6 6 6-6 6"/>',
   clock: '<circle cx="12" cy="12" r="8.5"/><path d="M12 7v5l3 2"/>',
@@ -70,13 +71,14 @@ function heading(title, subtitle, action = "") {
   return `<header class="page-head"><div><h1>${title}</h1><p class="sub">${subtitle}</p></div>${action}</header>`;
 }
 
-function scenarioBar() {
+function scenarioBar(showReport = false) {
   const current = scenarioFor(scenario);
   const note = scenarioNotes[scenario] ?? "Ваш сохранённый вариант с собственными параметрами отгрузки.";
   return `<div class="scenario-bar"><label for="active-scenario">Какой вариант смотрим</label>
     <select id="active-scenario">${[...data.scenarios, ...savedScenario.completed()].map(item =>
       `<option value="${item.code}" ${item.code === scenario ? "selected" : ""}>${scenarioLabel(item.code)}</option>`).join("")}</select>
     <span class="scenario-meta">План ${current.params.wagons_per_day} вагонов в сутки</span>
+    ${showReport ? reportLink(scenario) : ""}
     <p class="scenario-note">${note}</p>
   </div>`;
 }
@@ -88,6 +90,11 @@ function metric(label, symbol, value, digits, unit, note) {
 
 function explanation(title, content) {
   return `<details class="explanation"><summary>${icon("info")}${title}</summary><div class="explanation-body">${content}</div></details>`;
+}
+
+function reportLink(code) {
+  if (location.protocol === "file:") return "";
+  return `<a class="action secondary excel-export" href="/api/reports/${encodeURIComponent(code)}.xlsx" download>${icon("download")}Скачать Excel</a>`;
 }
 
 function difference(value, base, digits, unit, lowerBetter, baselineNote) {
@@ -119,7 +126,7 @@ function overview() {
       <p>Смоделируйте отгрузку сжиженного газа и узнайте, сколько вагонов участок успеет отправить, где появится очередь и во сколько обойдётся отгрузка.</p>
       <div class="page-actions"><a class="action" href="#new">${icon("plus")}Проверить свой вариант</a>
         <a class="intro-link" href="#scenarios">Сравнить готовые варианты ${icon("arrow")}</a></div></div>
-    <figure class="project-visual"><img src="gpz-hero.png" alt="Светящаяся модель газоперерабатывающего завода" width="1536" height="1024"></figure></header>` + scenarioBar() +
+    <figure class="project-visual"><img src="gpz-hero.png" alt="Светящаяся модель газоперерабатывающего завода" width="1536" height="1024"></figure></header>` + scenarioBar(true) +
     `<section class="metrics" aria-label="Ключевые показатели">
       ${metric("Вагонов отправлено", "wagon", results.wagons_per_day, 1, "ваг./сут", difference(results.wagons_per_day, base.wagons_per_day, 1, "ваг./сут", false, "В среднем за сутки"))}
       ${metric("Вагон на заводе", "clock", results.cycle_mean_h, 1, "ч", difference(results.cycle_mean_h, base.cycle_mean_h, 1, "ч", true, "От прибытия до отправки"))}

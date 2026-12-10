@@ -3,6 +3,6 @@ services:
     name: gpz-twin
     runtime: python
     plan: free
-    buildCommand: python --version
+    buildCommand: python -m pip install -r requirements.txt
     startCommand: python -B stage2/server.py --host 0.0.0.0 --port "$PORT"
     healthCheckPath: /healthz

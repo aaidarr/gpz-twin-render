@@ -16,11 +16,14 @@ from threading import Event, Thread
 from urllib.parse import urlsplit
 from uuid import uuid4
 
+from excel_report import MIME_TYPE, build_report
+
 
 ROOT = Path(__file__).resolve().parent
 PROTOTYPE = ROOT / "prototype"
 MODEL_PATH = ROOT.parent / "stage1" / "tools" / "sim.py"
 SCENARIO_PATH = re.compile(r"/api/scenarios/(S[0-9a-f]{32})(/run)?")
+REPORT_PATH = re.compile(r"/api/reports/(BASE|GROW|STAFF|DIGI|S[0-9a-f]{32})\.xlsx")
 FIELDS = {
     "plan": (60, 130),
     "lab": (1, 7),
@@ -63,11 +66,24 @@ def validate_scenario(body):
     return name.strip(), {key: settings[key] for key in FIELDS}
 
 
+def simulation_parameters(settings):
+    return {
+        "wagons_per_day": settings["plan"],
+        "cap": {"R_LAB": settings["lab"], "R_DOC": settings["docs"]},
+        "time_k": {"LAB": settings["labTime"] / 100, "DOC": settings["docTime"] / 100},
+        "extra_fixed_rub_day": settings["extraCost"],
+    }
+
+
 class Cabinet:
     def __init__(self, database):
         self.database = database
         self.database.parent.mkdir(parents=True, exist_ok=True)
         self.model = load_model()
+        # Load the same published demonstration dataset the dashboard uses.
+        source = (PROTOTYPE / "data.js").read_text(encoding="utf-8")
+        self.demonstration = json.loads(source.split("window.TWIN = ", 1)[1].strip().removesuffix(";"))
+        self.examples = {item["code"]: item for item in self.demonstration["scenarios"]}
         self.worker = ThreadPoolExecutor(max_workers=1)
         with self.connect() as db, db:
             db.execute("""
@@ -137,15 +153,23 @@ class Cabinet:
         with self.connect() as db, db:
             db.execute("DELETE FROM scenario WHERE id=?", (identifier,))
 
+    def make_report(self, identifier):
+        example = self.examples.get(identifier)
+        if example:
+            return self.report(example["name"], example["params"], self.demonstration["results"][identifier])
+        item = self.get(identifier)
+        if not item or item["status"] != "completed":
+            return None
+        return self.report(item["name"], simulation_parameters(item["params"]), item["result"])
+
+    def report(self, name, parameters, result):
+        data = self.demonstration
+        return build_report(name, parameters, result, data["results"]["BASE"], self.examples["BASE"]["params"],
+                            data["resources"], data["stages"], self.model.SIM_DAYS, self.model.REPLICATIONS)
+
     def calculate(self, item):
         identifier = item["id"]
-        settings = item["params"]
-        parameters = {
-            "wagons_per_day": settings["plan"],
-            "cap": {"R_LAB": settings["lab"], "R_DOC": settings["docs"]},
-            "time_k": {"LAB": settings["labTime"] / 100, "DOC": settings["docTime"] / 100},
-            "extra_fixed_rub_day": settings["extraCost"],
-        }
+        parameters = simulation_parameters(item["params"])
         sim = self.model
         try:
             with self.connect() as db, db:
@@ -182,10 +206,12 @@ class Handler(BaseHTTPRequestHandler):
             return False
         return True
 
-    def respond(self, status, payload, content_type):
+    def respond(self, status, payload, content_type, filename=None):
         self.send_response(status)
         self.send_header("Content-Type", content_type)
         self.send_header("Content-Length", str(len(payload)))
+        if filename:
+            self.send_header("Content-Disposition", f'attachment; filename="{filename}"')
         self.send_header("Cache-Control", "no-store")
         self.send_header("X-Content-Type-Options", "nosniff")
         self.end_headers()
@@ -210,6 +236,12 @@ class Handler(BaseHTTPRequestHandler):
             self.respond(HTTPStatus.OK, (PROTOTYPE / filename).read_bytes(), content_type)
         elif path == "/api/scenarios":
             self.json_response(HTTPStatus.OK, self.server.cabinet.list_scenarios())
+        elif report := REPORT_PATH.fullmatch(path):
+            workbook = self.server.cabinet.make_report(report[1])
+            if workbook:
+                self.respond(HTTPStatus.OK, workbook, MIME_TYPE, f"GPZ-Synthesis-{report[1]}.xlsx")
+            else:
+                self.missing()
         elif (match := SCENARIO_PATH.fullmatch(path)) and not match[2]:
             item = self.server.cabinet.get(match[1])
             if item:

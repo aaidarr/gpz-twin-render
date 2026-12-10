@@ -3,6 +3,7 @@
 Из папки `stage2` запустите сервер на Python 3.10 или новее.
 
 ```powershell
+python -m pip install -r ../requirements.txt
 python -B server.py
 ```
 

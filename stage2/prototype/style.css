@@ -288,6 +288,9 @@ tbody tr:last-child > * { border: 0; }
 .run-progress::-moz-progress-bar { background: var(--accent); }
 .result-section { margin-bottom: 14px; animation: show-result .25s ease-out; }
 .metric-switch { display: flex; gap: 5px; flex-wrap: wrap; margin-top: 12px; }
+.report-heading { flex-wrap: wrap; }
+.report-heading > div { flex: 1 1 250px; }
+.excel-export { white-space: nowrap; }
 .metric-switch button { min-height: 35px; padding: 5px 9px; background: #f6f7fb; border: 1px solid var(--line); border-radius: 7px; color: var(--muted); font-size: 12px; font-weight: 650; }
 .metric-switch button:hover, .metric-switch button[aria-pressed="true"] { color: var(--accent-dark); background: var(--accent-soft); border-color: #d8daf7; }
 .compare-bar-row { margin-top: 8px; }
