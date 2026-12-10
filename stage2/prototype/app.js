@@ -119,8 +119,7 @@ function overview() {
       <p>Смоделируйте отгрузку сжиженного газа и узнайте, сколько вагонов участок успеет отправить, где появится очередь и во сколько обойдётся отгрузка.</p>
       <div class="page-actions"><a class="action" href="#new">${icon("plus")}Проверить свой вариант</a>
         <a class="intro-link" href="#scenarios">Сравнить готовые варианты ${icon("arrow")}</a></div></div>
-    <figure class="project-team"><img src="bashcode.jpg" alt="Логотип BashCode" width="640" height="640">
-      <figcaption>Команда проекта</figcaption></figure></header>` + scenarioBar() +
+    <figure class="project-visual"><img src="gpz-hero.png" alt="Светящаяся модель газоперерабатывающего завода" width="1536" height="1024"></figure></header>` + scenarioBar() +
     `<section class="metrics" aria-label="Ключевые показатели">
       ${metric("Вагонов отправлено", "wagon", results.wagons_per_day, 1, "ваг./сут", difference(results.wagons_per_day, base.wagons_per_day, 1, "ваг./сут", false, "В среднем за сутки"))}
       ${metric("Вагон на заводе", "clock", results.cycle_mean_h, 1, "ч", difference(results.cycle_mean_h, base.cycle_mean_h, 1, "ч", true, "От прибытия до отправки"))}

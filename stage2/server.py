@@ -35,7 +35,7 @@ ASSETS = {
     "/style.css": ("style.css", "text/css; charset=utf-8"),
     "/app.js": ("app.js", "text/javascript; charset=utf-8"),
     "/data.js": ("data.js", "text/javascript; charset=utf-8"),
-    "/bashcode.jpg": ("bashcode.jpg", "image/jpeg"),
+    "/gpz-hero.png": ("gpz-hero.png", "image/png"),
     "/saved-scenarios.js": ("saved-scenarios.js", "text/javascript; charset=utf-8"),
 }
 
