@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f6f7fb">
+  <title>ГПЗ-Синтез — цифровой двойник</title>
+  <link rel="stylesheet" href="style.css">
+  <script defer src="data.js"></script>
+  <script defer src="saved-scenarios.js"></script>
+  <script defer src="app.js"></script>
+</head>
+<body>
+  <a class="skip" href="#workspace">К содержимому</a>
+  <aside class="sidebar">
+    <a class="brand" href="#overview">
+      <span class="brand-mark" data-icon="brand"></span>
+      <span>ГПЗ-Синтез<small>Цифровой двойник</small></span>
+    </a>
+    <nav class="nav" aria-label="Разделы кабинета">
+      <a href="#overview" data-page="overview"><span data-icon="overview"></span>Обзор</a>
+      <a href="#process" data-page="process"><span data-icon="process"></span>Модель процесса</a>
+      <a href="#scenarios" data-page="scenarios"><span data-icon="scenarios"></span>Сценарии</a>
+    </nav>
+    <div class="sidebar-foot"><span data-icon="factory"></span><span>Участок отгрузки СУГ<small>Демонстрационные данные</small></span></div>
+  </aside>
+  <div class="shell">
+    <header class="topbar">
+      <a class="brand mobile-brand" href="#overview"><span class="brand-mark" data-icon="brand"></span>ГПЗ-Синтез</a>
+      <div class="breadcrumb"><span data-icon="factory"></span><span>Участок отгрузки СУГ</span><span class="crumb-slash">/</span><strong id="page-label"></strong></div>
+      <span class="demo"><i></i>Демо-режим</span>
+    </header>
+    <main id="workspace" class="workspace" tabindex="-1"></main>
+  </div>
+  <dialog id="delete-scenario-dialog" class="confirm-dialog" aria-labelledby="delete-scenario-title" aria-describedby="delete-scenario-description">
+    <h2 id="delete-scenario-title">Удалить сценарий?</h2>
+    <p id="delete-scenario-description"></p>
+    <p class="form-message" id="delete-scenario-message" role="alert"></p>
+    <form id="delete-scenario-form" class="confirm-actions">
+      <button class="action secondary" id="cancel-delete-scenario" type="button" autofocus>Отмена</button>
+      <button class="action danger" type="submit">Удалить сценарий</button>
+    </form>
+  </dialog>
+  <noscript>Включите JavaScript, чтобы открыть кабинет.</noscript>
+</body>
+</html>
