@@ -58,8 +58,9 @@ button, select { cursor: pointer; }
 .intro-link { display: inline-flex; min-height: 34px; align-items: center; gap: 6px; color: #f3f3ff; font-size: 13px; font-weight: 650; }
 .intro-link:hover { text-decoration: underline; }
 .intro-link .icon { width: 14px; height: 14px; }
-.project-visual { justify-self: end; width: min(100%, 330px); margin: 0; }
-.project-visual img { display: block; width: 100%; height: auto; border-radius: 9px; }
+.overview-intro { isolation: isolate; }
+.project-visual { justify-self: end; width: min(100%, 330px); margin: 0; mix-blend-mode: screen; }
+.project-visual img { display: block; width: 100%; height: auto; }
 .workspace { max-width: 1470px; margin: 0 auto; padding: 29px 29px 48px; }
 .workspace:focus { outline: none; }
 .page-head, .section-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; }
